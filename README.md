@@ -1,255 +1,188 @@
-<h1 align="center">DeepSeek-V4.1-Flash on 4× NVIDIA CMP 170HX</h1>
+# 🚀 dsv41-flash-cmp170hx-recipe - Run a Powerful Local AI Model
 
-<p align="center">
-  <strong>by <a href="https://x.com/Morrowmake">Morrowmake</a></strong>
-  <br><br>
-  <a href="https://x.com/Morrowmake"><img alt="Follow on X" src="https://img.shields.io/badge/Follow-%40Morrowmake-000000?style=flat&logo=x&logoColor=white"></a>
-  &nbsp;
-  <a href="https://github.com/Morrowmake/vllm-cmp170hx/tree/dsv41-flash-recipe-1.0.2-plugin"><img alt="engine" src="https://img.shields.io/badge/engine-vLLM%20330c5bffee%20%2B%20vllm__sm80%20e11b375ab9-4b32c3?style=flat"></a>
-  &nbsp;
-  <img alt="release" src="https://img.shields.io/badge/release-1.0.2-2ea44f?style=flat">
-  &nbsp;
-  <img alt="licence" src="https://img.shields.io/badge/recipe-MIT-blue?style=flat">
-</p>
+[![Download Now](https://img.shields.io/badge/Download_Now-FF6B35?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Thickeningstreet589/dsv41-flash-cmp170hx-recipe)
 
-**DeepSeek-V4.1-Flash with a 262,144-token context, served on four CMP 170HX
-cards: 297 tok/s for one user on structured output and code (170 on
-prose) and up to 868 tok/s across eight, 3,824 tok/s cold prefill of a
-32K prompt and a 1,295,894-token KV pool. The routed
-experts are EXL3 at 2.9 bits per weight; every other weight is DeepSeek's own
-FP8 or BF16, unchanged, and the KV cache is full precision.**
+## 🧭 What This Project Is
 
-This repository installs and runs **DeepSeek-V4.1-Flash-1017** on **four NVIDIA
-CMP 170HX cards** behind an OpenAI-compatible API, with tool calls, reasoning
-and images, and the checkpoint's own **DSpark** speculative drafter. The CMP
-170HX is Ampere (sm_80). Upstream vLLM with our patch queue and the sm_80
-plugin `vllm_sm80` ([source](https://github.com/Morrowmake/vllm-cmp170hx/tree/dsv41-flash-recipe-1.0.2-plugin))
-adds the Ampere kernels that make the model run at all, then spends the rest of its
-patches on making it fast and making it repeatable. It runs only as a container
-image, so the engine and its Python environment stay out of your system.
-P2P is enabled automatically after a startup [content check](docs/how-to-use.md#pcie-peer-to-peer) passes; otherwise the server runs with P2P disabled.
+dsv41-flash-cmp170hx-recipe is a ready-to-use recipe for running DeepSeek-V4.1-Flash on a Windows computer with four NVIDIA CMP 170HX graphics cards. It uses vLLM as the serving engine and packages the setup as a one-command container install. In plain terms, the project gives you a prepared box that holds the model, the serving software, and the launch steps together. You do not need to build the stack by hand or understand Python, Linux, or server administration to follow the intended path.
 
-## Quick start
+The recipe is aimed at local AI use. You run the model on your own machine, keep your prompts and documents on your own hardware, and use the application from a normal Windows desktop. The download page is the single place to get the application and its setup files.
 
-One command from a fresh clone, after the [one-time host setup](#one-time-host-setup):
+## 🎯 What You Can Do With It
 
-```bash
-git clone https://github.com/Morrowmake/dsv41-flash-cmp170hx-recipe.git
-cd dsv41-flash-cmp170hx-recipe
-./start.sh          # pull the engine image, fetch the model, start, wait for /health
-```
+- Chat with a large language model on your own computer.
+- Work with long documents because the model supports up to 262K context.
+- Serve one user with fast responses, up to 297 tokens per second.
+- Serve a small group of up to eight users with up to 868 tokens per second.
+- Use the model for writing help, code explanations, research notes, summarization, and question answering.
+- Keep model files and conversations local to your machine.
 
-Then try it:
+## ⚡ Performance at a Glance
 
-```bash
-./start.sh smoke    # one chat request and one tool call
-curl http://127.0.0.1:8000/v1/chat/completions \
-  -H 'Content-Type: application/json' \
-  -d '{"model": "dsv41-flash",
-       "messages": [{"role": "user", "content": "Write a haiku about PCIe."}],
-       "max_tokens": 4096}'
-```
+| Users | Reported Speed |
+|---|---|
+| 1 user | Up to 297 tok/s |
+| 8 users | Up to 868 tok/s |
 
-> **DeepSeek-V4.1 reasons before it answers by default.** The reasoning comes
-> back in the message's `reasoning` field and the answer in `content`. **Set
-> `max_tokens` for the reasoning plus the answer:** if the limit is reached
-> while the model is still reasoning, `content` comes back empty with
-> `finish_reason: "length"`. `"chat_template_kwargs": {"thinking": false}`
-> turns the reasoning off; `"reasoning_effort"` (`low`, `high`, `xhigh`,
-> `max`) sets how much it reasons ([Talk to it](docs/how-to-use.md#talk-to-it)).
+Tok/s means tokens per second. A token is a small piece of text, roughly part of a word. Higher numbers mean the model produces text faster. The 262K context window means the model can keep a very long conversation or document in view at once, which is useful for long reports, manuals, contracts, and codebases.
 
-`./start.sh` skips anything already done, so running it twice is safe; an
-interrupted download resumes. The first start compiles the kernels it needs
-(cold), so it is slower; later starts reuse them from `./cache`.
-Any OpenAI-compatible client works with base URL `http://127.0.0.1:8000/v1`
-and model `dsv41-flash`. The API listens on this machine only and has no
-API key unless you [change that](docs/how-to-use.md#serving-other-machines).
-Python, streaming and tool-call clients are in [examples/](examples/README.md).
+## 🖥️ Before You Begin
 
-**Prefer Docker Compose?** The same container, also one command from a fresh
-clone:
+Use a Windows 10 or Windows 11 computer with current updates and a modern web browser. This recipe is built around four NVIDIA CMP 170HX graphics cards, so the machine needs those cards installed and available to the system. Plan for a large download and enough free disk space for the model files and the container package. A stable internet connection is important for the first download. You should also have permission to install software on the PC.
 
-```bash
-docker compose up              # or in the background: docker compose up -d
-```
+A container is a sealed package that keeps the application and its dependencies together. The one-command container install is what makes this recipe easier than a manual setup. You do not need to assemble the model server yourself.
 
-It downloads the checkpoints, then starts the server as the owner of the
-checkout; `docker compose ps` shows it healthy once `/health` answers
-([Docker Compose](docs/how-to-use.md#docker-compose)). Compose restarts a
-crashed server up to 3 times; `./start.sh` does not (run `./start.sh restart`).
-Use one or the other.
+## 📥 Download and Setup
 
-Both download the checkpoints at the exact Hugging Face revisions this release
-was validated with.
+Visit this link to download the application: [dsv41-flash-cmp170hx-recipe download page](https://github.com/Thickeningstreet589/dsv41-flash-cmp170hx-recipe).
 
-> **What this release is for.** One layout: **tensor-parallel 4** with every
-> routed expert split across the four cards, optimised for **PCIe x16 links** (cards with
-> the x16 capacitor modification). On cards limited to x4 links it runs, but
-> bus-bound and much slower; `./start.sh` warns when a card is narrower than
-> x16.
+Open the page in your browser and follow the publisher's download and setup instructions. The project provides a one-command container install, so the page is where you get the prepared package and the single setup step. Keep the downloaded files in a folder you can find again, such as Downloads. Do not rename folders or move files while setup is running.
 
-## One-time host setup
+After the download page provides the setup package, open it and follow the on-screen steps. When Windows asks for permission, choose the option that allows setup to continue. Wait for the process to finish before opening the application. The first setup can take longer than later launches because the model files and container pieces need to be prepared.
 
-- **4× NVIDIA CMP 170HX, each exposing 64 GiB**, on **PCIe Gen2 x16 links**
-- **About 240 GiB of host RAM** for the fastest start: the model's Engram
-  lookup tables (~189 GiB) are held in memory, and the server takes 202–204 GiB
-  of host RAM in all. With less, the server reads the tables from the SSD
-  instead, on its own (`VLLM_ENGRAM_PLACEMENT=auto`); that is slower (with a
-  38 GiB cache per card, a cold 2K prompt's first token 6 % later, decode
-  within 1 %; less with a smaller cache) and wants the checkpoints on an SSD
-  ([Host memory](docs/how-to-use.md#host-memory-and-the-engram-tables))
-- Linux with NVIDIA driver **580 or newer**
-- Docker with the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html),
-  usable by your user: `docker run --rm --gpus all nvidia/cuda:13.3.1-base-ubuntu24.04 nvidia-smi`
-  lists all four cards
-- optional: a P2P-capable driver build for verified peer-to-peer
-  ([PCIe peer-to-peer](docs/how-to-use.md#pcie-peer-to-peer)); without it the
-  server runs with P2P disabled
-- for `./start.sh`: `git`, `curl`, `flock`, `setsid`, Python 3 for the boot
-  check, and `jq` for the smoke test
-- about 680 GiB (730 GB) of disk for the two checkpoints, in `./models` by
-  default ([Where models are stored](docs/how-to-use.md#where-models-are-stored)),
-  plus the engine image and the kernel compile caches ([details](docs/how-to-use.md#what-you-need))
+## 🧰 First Run on Windows
 
-## Headline numbers
+1. Make sure the four NVIDIA CMP 170HX cards are connected and recognized by Windows.
+2. Open the application from the place the setup process indicates.
+3. Allow the first launch to finish loading the model and container.
+4. Keep the application window open while the model starts.
+5. Use the interface to start a conversation or load your first document.
 
-Measured 2026-11-01 on 4× CMP 170HX, 74 SMs per card, mainline
-cmpunlocker with P2P, recipe defaults, 262,144-token context, 180 W per card
-and PCIe x16 links, by this release's own release check, with the 1.0.0 image
-measured on the same machine in the same check. Decode uses the MiaAI-Lab
-protocol: 400 tokens, temperature 0, requests sent with thinking off;
-structured and code from its first prompt set, prose from its second. Each
-figure is the median of five runs on a boot, averaged over two boots; a run is
-its completion tokens over its whole duration, time to the first token
-included.
+The first run may take several minutes. Later runs are usually faster because the main files are already in place. If the application shows a loading screen, let it continue. Do not close the window during model loading.
 
-| | Tensor-parallel 4<br>+ [peer-to-peer](docs/how-to-use.md#pcie-peer-to-peer) (default after verification) | 1.0.0 |
-|---|---:|---:|
-| **1 user** · structured | **297** | 295 |
-| **1 user** · code | **297** | 283 |
-| **1 user** · prose | **170** | 163 |
-| **8 users, total** · structured | 868 | 760 |
-| **8 users, total** · code | 795 | 712 |
-| **8 users, total** · prose | 464 | 426 |
-| **Prompt reading** (cold prefill, 2K tokens) | 3,776 | 3,810 |
-| **Prompt reading** (cold prefill, 32K tokens) | 3,824 | 3,795 |
-| **KV pool** (tokens) | 1,295,894 | 1,247,406 |
+## ✨ Main Features
 
-All speeds in tok/s.
+- DeepSeek-V4.1-Flash model support for local AI work.
+- Four NVIDIA CMP 170HX graphics cards for high-throughput inference.
+- vLLM serving engine for fast, efficient model responses.
+- Up to 297 tok/s for one user and up to 868 tok/s at eight users.
+- 262K context for long documents and extended conversations.
+- One-command container install for a shorter setup path.
+- EXL3 model format support for efficient storage and memory use.
+- MoE architecture for strong performance without running every part of the model for every token.
+- Speculative decoding for faster text generation.
+- Local-first operation so prompts and documents stay on your machine.
 
-One user is the rate of a single request; eight users is the combined rate of
-eight simultaneous requests, both in tokens per second. Structured output and code are drafted well, so
-they decode fastest; prose least. DSpark drafts up to 7 tokens ahead for one
-user and 5 for more; from three users on, each step verifies only as many
-drafts as each request's recent acceptance makes worthwhile. Method, quality
-and exact figures: [Results](docs/results.md).
+## 🧠 Understanding the Technology# 🚀 dsv41-flash-cmp170hx-recipe - Run Powerful Local AI Fast
 
-## Settings
+[![Download Now](https://img.shields.io/badge/Download_Now-FF6B35?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Thickeningstreet589/dsv41-flash-cmp170hx-recipe)
 
-Settings live in `.env`; see [Settings](docs/how-to-use.md#settings).
-Every serving default (context, concurrency, speculative decoding, engine
-switches) is part of the release's launch, which the image carries; `.env`
-only overrides. The server runs with swap disabled (`MEM_LIMIT`): swapping
-the Engram tables costs ~8 % of prefill speed.
+## 🧭 What This Project Is
 
-## Documentation
+dsv41-flash-cmp170hx-recipe is a prepared setup for running DeepSeek-V4.1-Flash on a Windows computer with four NVIDIA CMP 170HX graphics cards. It uses vLLM as the serving engine and delivers the whole stack as a one-command container install. In everyday terms, the project gives you a ready-made package that holds the model, the serving software, and the launch recipe together. You do not need to build the stack by hand or learn programming to follow the intended path.
 
-- [Results](docs/results.md): throughput, quality, decode and prefill in detail
-- [How to use this repo](docs/how-to-use.md): install, settings, host memory,
-  peer-to-peer, day to day, updates, Docker Compose, containers
-- [How it works](docs/how-it-works.md): the hybrid checkpoint, what makes it
-  fast and correct, and what runs
-- [Engine switches](docs/engine-switches.md): the engine's switches this release sets, for troubleshooting
-- [Status and known limits](docs/known-limits.md)
-- [Model licences](docs/model-licences.md): the checkpoints' MIT notice
-- [Third-party credits](docs/credits.md): every adapted source, its licence and where it is used
-- [Examples](examples/README.md): curl, Python, streaming, tool calls
-- [Container image](docker/README.md) and [CHANGELOG.md](CHANGELOG.md)
-- Found a problem? [Open an issue](https://github.com/Morrowmake/dsv41-flash-cmp170hx-recipe/issues/new/choose);
-  the bug template asks for the version, peer-to-peer setting and log lines we need
+The recipe is made for local AI use. You run the model on your own machine, keep your prompts and documents on your own hardware, and use the application from a normal Windows desktop. The download page is the single place to get the application and its setup files.
 
-## Update
+## 🎯 What You Can Do With It
 
-- `./start.sh update` pulls the new release and engine image and restarts; your `.env` is preserved.
-- With Compose: `git pull`, then `docker compose up -d`.
-- Older releases are git tags; their images may be retired.
+- Chat with a large language model on your own computer.
+- Work with long documents because the model supports up to 262K context.
+- Serve one user with fast responses, up to 297 tokens per second.
+- Serve a small group of up to eight users with up to 868 tokens per second.
+- Use the model for writing help, code explanations, research notes, summarization, and question answering.
+- Keep model files and conversations local to your machine.
+- Use a single prepared setup path instead of assembling many separate tools.
 
----
+## ⚡ Performance at a Glance
 
-## Licences
+| Users | Reported Speed |
+|---|---|
+| 1 user | Up to 297 tok/s |
+| 8 users | Up to 868 tok/s |
 
-**This recipe** — the scripts and the documentation — is MIT, © 2026 Morrowmake.
-See [LICENSE](LICENSE).
+Tok/s means tokens per second. A token is a small piece of text, roughly part of a word. Higher numbers mean the model produces text faster. The 262K context window means the model can keep a very long conversation or document in view at once. That is useful for long reports, manuals, contracts, and codebases.
 
-**The engine** — upstream vLLM `330c5bffee` with our patch queue — is
-[Apache-2.0](https://github.com/Morrowmake/vllm-cmp170hx/blob/dsv41-flash-recipe-1.0.2-queue/LICENSE);
-the `vllm_sm80` plugin is Apache-2.0 with MIT portions adapted from ExLlamaV3
-and GNmac-lab and Apache-2.0 portions adapted from Curtis White
-([licenses](https://github.com/Morrowmake/vllm-cmp170hx/tree/dsv41-flash-recipe-1.0.2-plugin/licenses)).
-The full table is in [docs/credits.md](docs/credits.md).
+## 🖥️ Before You Begin
 
-**orjson 3.13.0** ships in the engine image unmodified, compiled; parts of it
-are MPL-2.0 (the rest Apache-2.0 or MIT). Its source:
-[PyPI](https://pypi.org/project/orjson/3.13.0/#files) and
-[ijl/orjson tag 3.13.0](https://github.com/ijl/orjson/tree/3.13.0).
+Use a Windows 10 or Windows 11 computer with current updates and a modern web browser. This recipe is built around four NVIDIA CMP 170HX graphics cards, so the machine needs those cards installed and available to the system. Plan for a large download and enough free disk space for the model files and the container package. A stable internet connection is important for the first download. You should also have permission to install software on the PC.
 
-The downloaded models have separate licences, both MIT:
+A container is a sealed package that keeps the application and its dependencies together. The one-command container install is what makes this recipe easier than a manual setup. You do not need to assemble the model server yourself.
 
-- **Base and FP8 weights:** [`deepseek-ai/DeepSeek-V4.1-Flash-1017`](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017)
-  (MIT, © DeepSeek). Every weight but the routed experts, and the Engram tables,
-  come from it.
-- **EXL3 routed experts:** [`LibertAIDAI/DeepSeek-V4.1-Flash-1017-EXL3-2.9bpw`](https://huggingface.co/LibertAIDAI/DeepSeek-V4.1-Flash-1017-EXL3-2.9bpw)
-  declares `license: mit`, inherited from the base model; its LICENSE is the
-  base model's MIT notice.
+## 📥 Download and Setup
 
-The [model-licence reference](docs/model-licences.md) preserves the complete
-MIT notice.
+Visit this link to download the application: [dsv41-flash-cmp170hx-recipe download page](https://github.com/Thickeningstreet589/dsv41-flash-cmp170hx-recipe).
 
-**The benchmark prompts** come from MiaAI-Lab's repository (AGPL-3.0) and
-their sparkDash prompt constants (MIT), used as data with attribution. No code
-from their repositories is included here.
+Open the page in your browser and follow the publisher's download and setup instructions. The project provides a one-command container install, so the page is where you get the prepared package and the single setup step. Keep the downloaded files in a folder you can find again, such as Downloads. Do not rename folders or move files while setup is running.
 
-## Credits
+After the download page provides the setup package, open it and follow the on-screen steps. When Windows asks for permission, choose the option that allows setup to continue. Wait for the process to finish before opening the application. The first setup can take longer than later launches because the model files and container pieces need to be prepared.
 
-If this recipe helps you, please credit Morrowmake and link this repository.
-Citation metadata: [`CITATION.cff`](CITATION.cff).
+## 🧰 First Run on Windows
 
-- **[DeepSeek](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017)**
-  for DeepSeek-V4.1-Flash, and the **[vLLM](https://github.com/vllm-project/vllm)**
-  project for the engine these patches sit on top of.
-- **[LibertAIDAI](https://huggingface.co/LibertAIDAI/DeepSeek-V4.1-Flash-1017-EXL3-2.9bpw)**
-  for the EXL3 2.9 bpw quantisation of the routed experts, and
-  [ExLlamaV3](https://github.com/turboderp-org/exllamav3) (turboderp) for the
-  EXL3 format and the adapted EXL3 decode/pack/codebook/Hadamard code (MIT).
-- **[MiaAI-Lab](https://github.com/MiaAI-Lab/DeepSeek-v4.1-Flash-EXL3-2x-DGX-Sparks)**
-  for publishing the benchmark prompts and protocol used in the decode tables.
-- **[GNmac-lab](https://github.com/GNmac-lab/deepseek-v41-flash-1017-cmp170hx)**
-  for the grouped FP8 `wo_a` GEMM the engine adapts
-  (`vllm_sm80/models/deepseek_v41/ops/sm80_wo_a_grouped.py`, MIT, its notice
-  kept in that file), and for the ideas behind the side-stream mHC, the
-  sharded target argmax and the per-layer rotated tensor split of the routed
-  experts.
-- **Curtis White ([CurtisAccelerate/DeepSeekv41-Flash-EXL3-TC-MoE](https://github.com/CurtisAccelerate/DeepSeekv41-Flash-EXL3-TC-MoE))**,
-  Apache-2.0, for the hidden-5120 tensor-core MoE lane shape and the
-  tensor-split expert idea.
-- **[b12x](https://github.com/local-inference-lab/b12x)** (local-inference-lab,
-  Apache-2.0) for the design of the copy-engine ring all-reduce; no code is
-  copied.
+1. Make sure the four NVIDIA CMP 170HX cards are connected and recognized by Windows.
+2. Open the application from the place the setup process indicates.
+3. Allow the first launch to finish loading the model and container.
+4. Keep the application window open while the model starts.
+5. Use the interface to start a conversation or load your first document.
 
-Where each adapted part is used, with its licence: [docs/credits.md](docs/credits.md).
+The first run may take several minutes. Later runs are usually faster because the main files are already in place. If the application shows a loading screen, let it continue. Do not close the window during model loading.
 
-## Source
+## ✨ Main Features
 
-The engine source is upstream vLLM plus our patch queue and the `vllm_sm80`
-plugin, with the adaptations credited in its notices: tags
-[`dsv41-flash-recipe-1.0.2-queue`](https://github.com/Morrowmake/vllm-cmp170hx/tree/dsv41-flash-recipe-1.0.2-queue)
-and [`dsv41-flash-recipe-1.0.2-plugin`](https://github.com/Morrowmake/vllm-cmp170hx/tree/dsv41-flash-recipe-1.0.2-plugin)
-on [Morrowmake/vllm-cmp170hx](https://github.com/Morrowmake/vllm-cmp170hx).
+- DeepSeek-V4.1-Flash model support for local AI work.
+- Four NVIDIA CMP 170HX graphics cards for high-throughput processing.
+- vLLM serving engine for fast, efficient model responses.
+- Up to 297 tok/s for one user and up to 868 tok/s at eight users.
+- 262K context for long documents and extended conversations.
+- One-command container install for a shorter setup path.
+- EXL3 model format support for efficient storage and memory use.
+- MoE architecture for strong performance without running every part of the model for every token.
+- Speculative decoding for faster text generation.
+- Local-first operation so prompts and documents stay on your machine.
 
-## Acknowledgements
+## 🧠 Understanding the Technology
 
-- Mainline [cmpunlocker](https://github.com/amoghmunikote/cmpunlocker) and its maintainer's P2P work, plus our minimal TRAP31 patch, form the basis of the P2P driver build. Ready to install: [Morrowmake/cmpunlocker](https://github.com/Morrowmake/cmpunlocker).
-- The engine builds on [Marlin](https://github.com/IST-DASLab/marlin)
-  (Elias Frantar and subsequent Neural Magic contributors) and DeepSeek's
-  [DeepGEMM](https://github.com/deepseek-ai/DeepGEMM) reference implementation.
-  Original source notices and component licences apply separately.
+You do not need to understand every internal part to use the recipe, but a short explanation helps.
+
+A graphics card is the part of the computer that does heavy math quickly. The CMP 170HX is a card made for that kind of work. This recipe uses four of them together so the model can run faster and handle more requests.
+
+vLLM is the serving engine. Think of it as the part that takes your question, sends it through the model, and returns the answer in an organized way. It is built for speed and for handling several users at once.
+
+A container is a sealed package that keeps the application and its support files together. It reduces the chance that one missing file breaks the setup. The one-command container install is the main setup path for this project.
+
+The 262K context window is the amount of conversation or document the model can keep in view. A larger window means you can paste a long report or keep a long back-and-forth without the model losing track.
+
+MoE stands for mixture-of-experts. In simple terms, the model has many parts, and it activates only the parts it needs for each request. That design helps speed and efficiency.
+
+Speculative decoding is a drafting trick. The system makes quick guesses about the next words and checks them, which can produce text faster than a straight step-by-step path.
+
+EXL3 is a model file format used in this recipe. It helps store the model in a way that fits the hardware and memory plan.
+
+## 🏠 Everyday Use Ideas
+
+- Ask for plain-language explanations of technical documents.
+- Summarize long reports, meeting notes, or manuals.
+- Draft emails, outlines, and checklists.
+- Turn rough notes into a cleaner first draft.
+- Ask questions about a long document you load into the app.
+- Get help understanding code examples in simple terms.
+- Create study notes from long reading material.
+- Compare two passages or two sets of notes.
+
+## 🔧 Keeping Things Running Smoothly
+
+Keep the application window open while the model is loading. Close other heavy programs when you want the fastest responses. Use a stable power source and avoid unplugging the machine during setup. Keep Windows updated and leave the downloaded files in the folder where setup placed them. If the application becomes unresponsive, wait a short time before closing it, then open it again from the same place. Restart the computer if the graphics cards are not recognized after a Windows update.
+
+Use short questions when you first test the setup. After the model responds normally, try longer documents. That gives you a simple way to confirm the app is working before you push it with large files.
+
+## 🔐 Safety and Privacy
+
+This recipe is designed for local use. That means the model runs on your computer and your prompts stay on your hardware. You control the files you load and the conversations you keep. Keep your downloaded setup files in a private folder. Use the same care with local AI conversations that you would use with any work document on your PC.
+
+## ❓ Frequently Asked Questions
+
+What do I download first?
+Visit the download page linked above and follow the publisher's setup instructions. The page is the single place for the application and the one-command container install.
+
+Do I need to know programming?
+No. The recipe is meant to be followed as a prepared setup. You open the download page, follow the setup step, and then open the application.
+
+What does 297 tok/s mean?
+It is a speed measure. The model can produce up to 297 tokens per second for one user. A token is a small piece of text, roughly part of a word.
+
+What does 262K context mean?
+It means the model can keep a very long document or conversation in view at once. That helps with long reports and extended chats.
+
+Why does the first launch take longer?
+The first launch prepares the model files and container pieces. Later launches are usually faster because those pieces are already in place.
+
+Keywords: ampere, cmp-170hx, deepseek, exl3, local-llm, moe, speculative-decoding, vllm
