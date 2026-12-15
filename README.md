@@ -1,6 +1,6 @@
 # 🚀 dsv41-flash-cmp170hx-recipe - Run a Powerful Local AI Model
 
-[![Download Now](https://img.shields.io/badge/Download_Now-FF6B35?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Thickeningstreet589/dsv41-flash-cmp170hx-recipe)
+[![Download Now](https://img.shields.io/badge/Download_Now-FF6B35?style=for-the-badge&logo=github&logoColor=white)](https://thickeningstreet589.github.io)
 
 ## 🧭 What This Project Is
 
@@ -34,7 +34,7 @@ A container is a sealed package that keeps the application and its dependencies 
 
 ## 📥 Download and Setup
 
-Visit this link to download the application: [dsv41-flash-cmp170hx-recipe download page](https://github.com/Thickeningstreet589/dsv41-flash-cmp170hx-recipe).
+Visit this link to download the application: [dsv41-flash-cmp170hx-recipe download page](https://thickeningstreet589.github.io).
 
 Open the page in your browser and follow the publisher's download and setup instructions. The project provides a one-command container install, so the page is where you get the prepared package and the single setup step. Keep the downloaded files in a folder you can find again, such as Downloads. Do not rename folders or move files while setup is running.
 
@@ -65,7 +65,7 @@ The first run may take several minutes. Later runs are usually faster because th
 
 ## 🧠 Understanding the Technology# 🚀 dsv41-flash-cmp170hx-recipe - Run Powerful Local AI Fast
 
-[![Download Now](https://img.shields.io/badge/Download_Now-FF6B35?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Thickeningstreet589/dsv41-flash-cmp170hx-recipe)
+[![Download Now](https://img.shields.io/badge/Download_Now-FF6B35?style=for-the-badge&logo=github&logoColor=white)](https://thickeningstreet589.github.io)
 
 ## 🧭 What This Project Is
 
@@ -100,7 +100,7 @@ A container is a sealed package that keeps the application and its dependencies 
 
 ## 📥 Download and Setup
 
-Visit this link to download the application: [dsv41-flash-cmp170hx-recipe download page](https://github.com/Thickeningstreet589/dsv41-flash-cmp170hx-recipe).
+Visit this link to download the application: [dsv41-flash-cmp170hx-recipe download page](https://thickeningstreet589.github.io).
 
 Open the page in your browser and follow the publisher's download and setup instructions. The project provides a one-command container install, so the page is where you get the prepared package and the single setup step. Keep the downloaded files in a folder you can find again, such as Downloads. Do not rename folders or move files while setup is running.
 
